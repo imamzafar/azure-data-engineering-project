@@ -1,0 +1,25 @@
+{
+  "name": "pl_ingest_orders",
+  "properties": {
+    "description": "Part 2 — copy raw orders CSV from HTTP into ADLS bronze as parquet, dated path. Chain the two Databricks notebook activities after this (Part 4).",
+    "activities": [
+      {
+        "name": "CopyOrdersToBronze",
+        "type": "Copy",
+        "policy": {
+          "retry": 2,
+          "retryIntervalInSeconds": 60,
+          "timeout": "0.00:10:00"
+        },
+        "inputs": [ { "referenceName": "ds_http_orders_csv", "type": "DatasetReference" } ],
+        "outputs": [ { "referenceName": "ds_adls_bronze_orders", "type": "DatasetReference" } ],
+        "typeProperties": {
+          "source": { "type": "DelimitedTextSource" },
+          "sink": { "type": "ParquetSink" }
+        }
+      }
+    ],
+    "annotations": [ "datadepth", "medallion" ]
+  },
+  "_sink_dataset_folderPath_expression": "bronze/orders/@{formatDateTime(utcnow(),'yyyy')}/@{formatDateTime(utcnow(),'MM')}/@{formatDateTime(utcnow(),'dd')}"
+}
